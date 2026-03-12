@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global CIQ Command Center</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FFE600',
+            'primary-light': '#FFF56D',
+            'primary-dark': '#FEEB00',
+            accent: {
+              blue: '#0094FF',
+              purple: '#7E2EEF',
+              pink: '#FF2D7A',
+              green: '#8DDE00'
+            }
+          },
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    .gradient-yellow { background: linear-gradient(135deg, #FFF56D 0%, #FEEB00 100%); }
+    .card-shadow { box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+    .glow-yellow { box-shadow: 0 0 30px rgba(255,230,0,0.3); }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.2); }
+    }
+    .slide-in { animation: slideIn 0.5s ease-out; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .satisfaction-bar { transition: width 0.8s ease-out; }
+    .map-grid {
+      background-image: 
+        linear-gradient(rgba(0,148,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,148,255,0.1) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-white font-poppins">
+  <div id="app" class="h-full overflow-auto"><!-- Welcome Screen -->
+   <div id="welcome-screen" class="min-h-full bg-black relative overflow-hidden">
+    <div class="absolute inset-0 map-grid opacity-30"></div><!-- Animated data points -->
+    <div class="absolute top-20 left-20 w-3 h-3 rounded-full bg-accent-blue pulse-dot"></div>
+    <div class="absolute top-40 right-32 w-2 h-2 rounded-full bg-primary pulse-dot" style="animation-delay: 0.5s;"></div>
+    <div class="absolute bottom-32 left-1/4 w-2 h-2 rounded-full bg-accent-green pulse-dot" style="animation-delay: 1s;"></div>
+    <div class="absolute top-1/3 right-20 w-3 h-3 rounded-full bg-accent-pink pulse-dot" style="animation-delay: 0.3s;"></div>
+    <div class="absolute bottom-40 right-1/3 w-2 h-2 rounded-full bg-accent-purple pulse-dot" style="animation-delay: 0.7s;"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-full px-6 py-12">
+     <div class="text-center max-w-2xl slide-in"><!-- Logo Icon -->
+      <div class="mb-8 inline-flex items-center justify-center w-24 h-24 rounded-2xl gradient-yellow glow-yellow">
+       <svg class="w-14 h-14" viewbox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="20" stroke="black" stroke-width="2.5" fill="none" /> <path d="M28 12V28L38 38" stroke="black" stroke-width="2.5" stroke-linecap="round" /> <circle cx="28" cy="28" r="4" fill="#FFE600" stroke="black" stroke-width="2" /> <circle cx="14" cy="28" r="2" fill="black" /> <circle cx="42" cy="28" r="2" fill="black" /> <circle cx="28" cy="14" r="2" fill="black" />
+       </svg>
+      </div>
+      <h1 id="main-title" class="text-5xl md:text-6xl font-extrabold text-white mb-4 leading-tight">Global CIQ<br><span class="text-primary">Command Center</span></h1>
+      <p class="text-gray-400 text-lg mb-8 max-w-lg mx-auto">Master interorganizational conflict management. Navigate global stakeholder relations as a CEO facing real-world strategic challenges.</p>
+      <div class="gradient-yellow rounded-xl p-6 mb-8 card-shadow">
+       <div class="flex items-center justify-center gap-3 mb-3">
+        <svg class="w-6 h-6" viewbox="0 0 24 24" fill="none"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" stroke="black" stroke-width="2" fill="#FFF56D" />
+        </svg><span class="font-bold text-black text-lg">Your Mission</span>
+       </div>
+       <p class="text-black text-sm">Maximize stakeholder satisfaction while navigating quality crises, negotiations, and economic shocks. Your Conflict Intelligence (CIQ) score depends on finding the best strategic balance.</p>
+      </div><button onclick="startSimulation()" class="group bg-white text-black font-bold text-lg px-10 py-4 rounded-full hover:bg-primary transition-all duration-300 card-shadow"> Begin Simulation 
+       <svg class="inline-block ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewbox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+       </svg></button>
+     </div>
+    </div>
+   </div><!-- Dashboard Screen -->
+   <div id="dashboard-screen" class="min-h-full bg-gray-50 hidden">
+    <div class="bg-black text-white py-4 px-6">
+     <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 rounded-lg gradient-yellow flex items-center justify-center">
+        <svg class="w-6 h-6" viewbox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="black" stroke-width="2" /> <path d="M12 6V12L16 16" stroke="black" stroke-width="2" stroke-linecap="round" />
+        </svg>
+       </div>
+       <div><span class="font-bold">CIQ Command Center</span> <span id="ceo-display" class="text-gray-400 text-sm block">CEO: Sayaka Tanaka</span>
+       </div>
+      </div>
+      <div class="flex items-center gap-4">
+       <div class="text-right"><span class="text-gray-400 text-xs block">Current Scenario</span> <span id="scenario-indicator" class="font-semibold text-primary">1 of 3</span>
+       </div>
+       <div class="w-px h-8 bg-gray-700"></div>
+       <div class="text-right"><span class="text-gray-400 text-xs block">CIQ Score</span> <span id="ciq-score-display" class="font-bold text-accent-green">0</span>
+       </div>
+      </div>
+     </div>
+    </div><!-- Stakeholder Dashboard -->
+    <div class="max-w-6xl mx-auto px-6 py-8">
+     <div class="bg-white rounded-2xl card-shadow p-6 mb-8">
+      <div class="flex items-center gap-2 mb-6">
+       <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+        <svg class="w-5 h-5" viewbox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="black" stroke-width="1.5" /> <path d="M6 10H14M6 13H11" stroke="black" stroke-width="1.5" stroke-linecap="round" /> <circle cx="10" cy="7" r="1.5" fill="black" />
+        </svg>
+       </div>
+       <h2 class="font-bold text-xl text-black">Stakeholder Satisfaction Dashboard</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6"><!-- Suppliers -->
+       <div class="bg-gray-50 rounded-xl p-5">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 rounded-xl bg-accent-blue/10 flex items-center justify-center">
+          <svg class="w-7 h-7" viewbox="0 0 28 28" fill="none"><rect x="4" y="8" width="20" height="14" rx="2" stroke="#0094FF" stroke-width="2" /> <path d="M8 8V6C8 4.9 8.9 4 10 4H18C19.1 4 20 4.9 20 6V8" stroke="#0094FF" stroke-width="2" /> <circle cx="14" cy="15" r="3" fill="#FFE600" stroke="#0094FF" stroke-width="1.5" />
+          </svg>
+         </div>
+         <div><span class="font-semibold text-black block">International Suppliers</span> <span class="text-gray-500 text-sm">Bangladesh, Vietnam, India</span>
+         </div>
+        </div>
+        <div class="relative h-4 bg-gray-200 rounded-full overflow-hidden">
+         <div id="supplier-bar" class="satisfaction-bar absolute left-0 top-0 h-full bg-accent-blue rounded-full" style="width: 70%"></div>
+        </div>
+        <div class="flex justify-between mt-2"><span class="text-sm text-gray-500">Trust Level</span> <span id="supplier-percent" class="text-sm font-semibold text-accent-blue">70%</span>
+        </div>
+       </div><!-- Buyers -->
+       <div class="bg-gray-50 rounded-xl p-5">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 rounded-xl bg-accent-purple/10 flex items-center justify-center">
+          <svg class="w-7 h-7" viewbox="0 0 28 28" fill="none"><circle cx="14" cy="10" r="5" stroke="#7E2EEF" stroke-width="2" /> <path d="M6 24C6 19.6 9.6 16 14 16C18.4 16 22 19.6 22 24" stroke="#7E2EEF" stroke-width="2" stroke-linecap="round" /> <circle cx="14" cy="10" r="2" fill="#FFE600" />
+          </svg>
+         </div>
+         <div><span class="font-semibold text-black block">Global Buyers</span> <span class="text-gray-500 text-sm">Japan, EU, North America</span>
+         </div>
+        </div>
+        <div class="relative h-4 bg-gray-200 rounded-full overflow-hidden">
+         <div id="buyer-bar" class="satisfaction-bar absolute left-0 top-0 h-full bg-accent-purple rounded-full" style="width: 75%"></div>
+        </div>
+        <div class="flex justify-between mt-2"><span class="text-sm text-gray-500">Market Faith</span> <span id="buyer-percent" class="text-sm font-semibold text-accent-purple">75%</span>
+        </div>
+       </div><!-- Regulators -->
+       <div class="bg-gray-50 rounded-xl p-5">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="w-12 h-12 rounded-xl bg-accent-green/10 flex items-center justify-center">
+          <svg class="w-7 h-7" viewbox="0 0 28 28" fill="none"><path d="M14 4L24 9V14C24 19.5 19.8 24.3 14 26C8.2 24.3 4 19.5 4 14V9L14 4Z" stroke="#8DDE00" stroke-width="2" /> <path d="M10 14L13 17L18 11" stroke="#8DDE00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> <circle cx="14" cy="14" r="2" fill="#FFE600" />
+          </svg>
+         </div>
+         <div><span class="font-semibold text-black block">Regulators</span> <span class="text-gray-500 text-sm">Trade &amp; Compliance Bodies</span>
+         </div>
+        </div>
+        <div class="relative h-4 bg-gray-200 rounded-full overflow-hidden">
+         <div id="regulator-bar" class="satisfaction-bar absolute left-0 top-0 h-full bg-accent-green rounded-full" style="width: 65%"></div>
+        </div>
+        <div class="flex justify-between mt-2"><span class="text-sm text-gray-500">Compliance Score</span> <span id="regulator-percent" class="text-sm font-semibold text-accent-green">65%</span>
+        </div>
+       </div>
+      </div>
+     </div><!-- Scenario Container -->
+     <div id="scenario-container" class="slide-in"><!-- Scenarios will be dynamically inserted here -->
+     </div>
+    </div>
+   </div><!-- Results Screen -->
+   <div id="results-screen" class="min-h-full bg-white hidden">
+    <div class="max-w-4xl mx-auto px-6 py-12">
+     <div id="results-content" class="slide-in"><!-- Results will be dynamically inserted here -->
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      main_title: 'Global CIQ Command Center',
+      ceo_name: 'Sayaka Tanaka'
+    };
+
+    // Game state
+    let gameState = {
+      currentScenario: 0,
+      ciqScore: 0,
+      suppliers: 70,
+      buyers: 75,
+      regulators: 65,
+      decisions: [],
+      tariffStrategy: ''
+    };
+
+    // Scenario data
+    const scenarios = [
+      {
+        id: 1,
+        title: 'The Quality Crisis',
+        subtitle: 'Critical Alert: Japan Market',
+        icon: `<svg class="w-8 h-8" viewBox="0 0 32 32" fill="none">
+          <path d="M16 4L28 26H4L16 4Z" stroke="#FF2D7A" stroke-width="2" fill="none"/>
+          <path d="M16 12V18" stroke="#FF2D7A" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="22" r="1.5" fill="#FF2D7A"/>
+        </svg>`,
+        description: 'A major shipment from your Bangladesh supplier has failed quality standards in Japan. The defective textiles have already reached retail partners, and media coverage is spreading. Your response will define relationships with all stakeholders.',
+        context: 'This scenario tests your ability to manage interorganizational conflict when supplier relationships, market reputation, and regulatory compliance collide.',
+        options: [
+          {
+            id: 'A',
+            title: 'Litigate',
+            subtitle: 'Take legal action against the Bangladesh supplier',
+            icon: '⚖️',
+            description: 'File a lawsuit and publicize the supplier\'s failure. Demand full compensation and terminate the contract.',
+            effects: { suppliers: -40, buyers: +5, regulators: +25, ciq: 15 },
+            consequence: 'High Regulator satisfaction, but Supplier trust dies. Future sourcing costs increase 30%.',
+            tag: 'High Risk',
+            tagColor: 'bg-accent-pink'
+          },
+          {
+            id: 'B',
+            title: 'Apologize & Pivot',
+            subtitle: 'Use Agile Budgeting to resolve the crisis',
+            icon: '🤝',
+            description: 'Issue a public apology, recall affected products, and work with the supplier to implement quality controls using emergency budget reallocation.',
+            effects: { suppliers: +10, buyers: +15, regulators: +5, ciq: 30 },
+            consequence: 'Maintains market faith and supplier relationships. Short-term profit reduction of 15%, but long-term stability.',
+            tag: 'Balanced',
+            tagColor: 'bg-accent-green'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'The Nozawa Negotiation',
+        subtitle: 'Strategic Partnership Decision',
+        icon: `<svg class="w-8 h-8" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="12" stroke="#7E2EEF" stroke-width="2"/>
+          <path d="M10 16H22M16 10V22" stroke="#7E2EEF" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="4" fill="#FFE600" stroke="#7E2EEF" stroke-width="1.5"/>
+        </svg>`,
+        description: 'Nozawa Industries, your key Japanese distribution partner, demands exclusive production rights and a 20% price increase. They control 40% of your Asia-Pacific market access.',
+        context: 'The Five Key Considerations of International Relations: Trust, Quality, Communication, Cultural Understanding, and Mutual Benefit must guide your decision.',
+        considerations: [
+          { name: 'Trust', desc: 'Long-term reliability over short-term gains' },
+          { name: 'Quality', desc: 'Maintaining product excellence standards' },
+          { name: 'Communication', desc: 'Transparent dialogue and expectation setting' },
+          { name: 'Cultural Understanding', desc: 'Respect for business practices and values' },
+          { name: 'Mutual Benefit', desc: 'Win-win outcomes for sustained partnership' }
+        ],
+        options: [
+          {
+            id: 'A',
+            title: 'Accept Terms',
+            subtitle: 'Secure the partnership at any cost',
+            icon: '✅',
+            description: 'Grant exclusive rights and accept the price increase to maintain market access.',
+            effects: { suppliers: -10, buyers: -15, regulators: 0, ciq: 10 },
+            consequence: 'Secure market access but reduce flexibility. Other buyers feel deprioritized.',
+            tag: 'Conservative',
+            tagColor: 'bg-gray-500'
+          },
+          {
+            id: 'B',
+            title: 'Counter-Negotiate',
+            subtitle: 'Propose a balanced partnership structure',
+            icon: '🎯',
+            description: 'Offer non-exclusive preferred partner status with 10% price increase and joint quality investments.',
+            effects: { suppliers: +5, buyers: +10, regulators: +10, ciq: 35 },
+            consequence: 'Demonstrates all five considerations. Builds trust while maintaining flexibility.',
+            tag: 'Strategic',
+            tagColor: 'bg-accent-blue'
+          },
+          {
+            id: 'C',
+            title: 'Diversify Immediately',
+            subtitle: 'Reduce dependency on single partner',
+            icon: '🌐',
+            description: 'Decline terms and accelerate partnerships with Korean and Taiwanese distributors.',
+            effects: { suppliers: +15, buyers: -5, regulators: +5, ciq: 20 },
+            consequence: 'Reduces concentration risk but may damage Nozawa relationship permanently.',
+            tag: 'Aggressive',
+            tagColor: 'bg-accent-purple'
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'The 2026 Tariff Shock',
+        subtitle: 'Economic Uncertainty Response',
+        icon: `<svg class="w-8 h-8" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="8" width="24" height="18" rx="2" stroke="#0094FF" stroke-width="2"/>
+          <path d="M4 14H28" stroke="#0094FF" stroke-width="2"/>
+          <path d="M12 20L16 24L20 18" stroke="#8DDE00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="8" cy="11" r="1.5" fill="#FFE600"/>
+        </svg>`,
+        description: 'New tariffs have increased your import costs by 25%. Economic uncertainty is the top challenge for 2026. You must communicate a necessary 15% price increase to customers while minimizing conflict.',
+        context: 'According to industry analysis, Economic Uncertainty and Tariffs are the top challenges facing global businesses in 2026. Your communication strategy is critical.',
+        isTextInput: true
+      }
+    ];
+
+    // Initialize SDK
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const mainTitle = document.getElementById('main-title');
+        const ceoDisplay = document.getElementById('ceo-display');
+        if (mainTitle) {
+          mainTitle.innerHTML = `Global CIQ<br><span class="text-primary">Command Center</span>`;
+        }
+        if (ceoDisplay) {
+          ceoDisplay.textContent = `CEO: ${config.ceo_name || defaultConfig.ceo_name}`;
+        }
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['main_title', config.main_title || defaultConfig.main_title],
+        ['ceo_name', config.ceo_name || defaultConfig.ceo_name]
+      ])
+    });
+
+    function startSimulation() {
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      renderScenario();
+    }
+
+    function updateStakeholderBars() {
+      document.getElementById('supplier-bar').style.width = `${Math.max(0, Math.min(100, gameState.suppliers))}%`;
+      document.getElementById('supplier-percent').textContent = `${Math.max(0, Math.min(100, gameState.suppliers))}%`;
+      
+      document.getElementById('buyer-bar').style.width = `${Math.max(0, Math.min(100, gameState.buyers))}%`;
+      document.getElementById('buyer-percent').textContent = `${Math.max(0, Math.min(100, gameState.buyers))}%`;
+      
+      document.getElementById('regulator-bar').style.width = `${Math.max(0, Math.min(100, gameState.regulators))}%`;
+      document.getElementById('regulator-percent').textContent = `${Math.max(0, Math.min(100, gameState.regulators))}%`;
+      
+      document.getElementById('ciq-score-display').textContent = gameState.ciqScore;
+      document.getElementById('scenario-indicator').textContent = `${gameState.currentScenario + 1} of 3`;
+    }
+
+    function renderScenario() {
+      const container = document.getElementById('scenario-container');
+      const scenario = scenarios[gameState.currentScenario];
+      
+      if (!scenario) {
+        showResults();
+        return;
+      }
+
+      let html = `
+        <div class="bg-white rounded-2xl card-shadow overflow-hidden slide-in">
+          <div class="gradient-yellow p-6">
+            <div class="flex items-start gap-4">
+              <div class="w-16 h-16 rounded-xl bg-white/90 flex items-center justify-center card-shadow">
+                ${scenario.icon}
+              </div>
+              <div class="flex-1">
+                <span class="text-black/60 text-sm font-medium">Scenario ${scenario.id}</span>
+                <h3 class="text-2xl font-bold text-black">${scenario.title}</h3>
+                <p class="text-black/70 font-medium">${scenario.subtitle}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="p-6">
+            <p class="text-gray-700 text-lg mb-4">${scenario.description}</p>
+            <div class="bg-gray-50 rounded-xl p-4 mb-6">
+              <div class="flex items-center gap-2 mb-2">
+                <svg class="w-5 h-5 text-accent-blue" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+                <span class="font-semibold text-black">Strategic Context</span>
+              </div>
+              <p class="text-gray-600 text-sm">${scenario.context}</p>
+            </div>
+      `;
+
+      if (scenario.considerations) {
+        html += `
+          <div class="mb-6">
+            <h4 class="font-semibold text-black mb-3">Five Key Considerations</h4>
+            <div class="grid grid-cols-5 gap-2">
+              ${scenario.considerations.map(c => `
+                <div class="bg-primary/10 rounded-lg p-3 text-center">
+                  <span class="font-semibold text-black text-sm block">${c.name}</span>
+                  <span class="text-gray-500 text-xs">${c.desc}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (scenario.isTextInput) {
+        html += `
+          <div class="bg-gray-50 rounded-xl p-6 mb-6">
+            <h4 class="font-semibold text-black mb-3">Draft Your Communication Strategy</h4>
+            <p class="text-gray-600 text-sm mb-4">Write a 2-sentence strategy to communicate the 15% price increase to customers while minimizing conflict. Consider empathy, transparency, and value proposition.</p>
+            <textarea id="tariff-strategy" rows="4" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:outline-none transition-colors resize-none" placeholder="Example: We are implementing a 15% price adjustment effective Q2 2026 due to new international tariffs that have increased our operating costs. To demonstrate our commitment to your success, we are enhancing our quality guarantee and offering flexible payment terms during this transition period."></textarea>
+            <div class="mt-4 flex items-center gap-3">
+              <div class="flex-1 bg-gray-200 rounded-full h-2">
+                <div id="ai-analysis-bar" class="h-full bg-accent-green rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <span id="ai-analysis-text" class="text-sm text-gray-500">AI Predictive Analysis: Waiting...</span>
+            </div>
+          </div>
+          <button onclick="submitTariffStrategy()" class="w-full bg-black text-white font-bold py-4 rounded-xl hover:bg-gray-800 transition-colors">
+            Submit Strategy & Complete Simulation
+          </button>
+        `;
+      } else {
+        html += `
+          <h4 class="font-semibold text-black mb-4">Choose Your Response</h4>
+          <div class="space-y-4">
+            ${scenario.options.map(opt => `
+              <button onclick="selectOption('${opt.id}')" class="w-full text-left bg-gray-50 hover:bg-primary/10 rounded-xl p-5 transition-all duration-300 border-2 border-transparent hover:border-primary group">
+                <div class="flex items-start gap-4">
+                  <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl card-shadow group-hover:scale-110 transition-transform">
+                    ${opt.icon}
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="font-bold text-black">${opt.title}</span>
+                      <span class="${opt.tagColor} text-white text-xs px-2 py-0.5 rounded-full">${opt.tag}</span>
+                    </div>
+                    <span class="text-gray-500 text-sm block mb-2">${opt.subtitle}</span>
+                    <p class="text-gray-600 text-sm">${opt.description}</p>
+                    <div class="mt-3 pt-3 border-t border-gray-200">
+                      <span class="text-xs text-gray-500">Projected Impact:</span>
+                      <p class="text-sm text-gray-700">${opt.consequence}</p>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      html += '</div></div>';
+      container.innerHTML = html;
+
+      if (scenario.isTextInput) {
+        document.getElementById('tariff-strategy').addEventListener('input', analyzeStrategy);
+      }
+    }
+
+    function selectOption(optionId) {
+      const scenario = scenarios[gameState.currentScenario];
+      const option = scenario.options.find(o => o.id === optionId);
+      
+      if (option) {
+        gameState.suppliers += option.effects.suppliers;
+        gameState.buyers += option.effects.buyers;
+        gameState.regulators += option.effects.regulators;
+        gameState.ciqScore += option.effects.ciq;
+        gameState.decisions.push({ scenario: scenario.id, choice: optionId, option: option });
+      }
+      
+      gameState.currentScenario++;
+      updateStakeholderBars();
+      
+      setTimeout(() => {
+        renderScenario();
+      }, 300);
+    }
+
+    function analyzeStrategy() {
+      const text = document.getElementById('tariff-strategy').value;
+      const bar = document.getElementById('ai-analysis-bar');
+      const textEl = document.getElementById('ai-analysis-text');
+      
+      let score = 0;
+      const keywords = ['tariff', 'value', 'commitment', 'quality', 'partner', 'transition', 'support', 'understand', 'together', 'invest'];
+      
+      keywords.forEach(keyword => {
+        if (text.toLowerCase().includes(keyword)) score += 10;
+      });
+      
+      if (text.length > 100) score += 20;
+      if (text.split('.').length >= 2) score += 10;
+      
+      score = Math.min(100, score);
+      bar.style.width = `${score}%`;
+      
+      if (score < 30) {
+        textEl.textContent = 'AI Predictive Analysis: Needs more empathy and context';
+        textEl.className = 'text-sm text-accent-pink';
+      } else if (score < 60) {
+        textEl.textContent = 'AI Predictive Analysis: Good foundation, add value proposition';
+        textEl.className = 'text-sm text-primary';
+      } else if (score < 80) {
+        textEl.textContent = 'AI Predictive Analysis: Strong strategy forming';
+        textEl.className = 'text-sm text-accent-blue';
+      } else {
+        textEl.textContent = 'AI Predictive Analysis: Excellent conflict mitigation strategy!';
+        textEl.className = 'text-sm text-accent-green';
+      }
+    }
+
+    function submitTariffStrategy() {
+      const text = document.getElementById('tariff-strategy').value;
+      gameState.tariffStrategy = text;
+      
+      let strategyScore = 0;
+      const keywords = ['tariff', 'value', 'commitment', 'quality', 'partner', 'transition', 'support', 'understand', 'together', 'invest'];
+      keywords.forEach(keyword => {
+        if (text.toLowerCase().includes(keyword)) strategyScore += 3;
+      });
+      if (text.length > 100) strategyScore += 10;
+      
+      strategyScore = Math.min(40, strategyScore);
+      gameState.ciqScore += strategyScore;
+      
+      if (strategyScore >= 20) {
+        gameState.buyers += 10;
+        gameState.suppliers += 5;
+      }
+      
+      gameState.currentScenario++;
+      updateStakeholderBars();
+      showResults();
+    }
+
+    function showResults() {
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('results-screen').classList.remove('hidden');
+      
+      const winners = [
+        { name: 'Suppliers', value: gameState.suppliers, won: gameState.suppliers >= 60 },
+        { name: 'Buyers', value: gameState.buyers, won: gameState.buyers >= 60 },
+        { name: 'Regulators', value: gameState.regulators, won: gameState.regulators >= 60 }
+      ];
+      
+      const winnerCount = winners.filter(w => w.won).length;
+      const earnedBadge = winnerCount >= 2 && gameState.ciqScore >= 60;
+      
+      let badgeHtml = '';
+      if (earnedBadge) {
+        badgeHtml = `
+          <div class="gradient-yellow rounded-2xl p-8 text-center mb-8 glow-yellow">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white mb-4 card-shadow">
+              <svg class="w-14 h-14" viewBox="0 0 56 56" fill="none">
+                <path d="M28 4L34 20H50L38 30L42 46L28 36L14 46L18 30L6 20H22L28 4Z" stroke="black" stroke-width="2" fill="#FFE600"/>
+                <circle cx="28" cy="28" r="8" fill="white" stroke="black" stroke-width="2"/>
+                <path d="M25 28L27 30L32 25" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-black mb-2">Global Strategy Architect</h3>
+            <p class="text-black/70">You've demonstrated exceptional Conflict Intelligence by maximizing stakeholder outcomes while using AI-predictive logic to navigate complex challenges.</p>
+          </div>
+        `;
+      }
+      
+      const resultsContent = document.getElementById('results-content');
+      resultsContent.innerHTML = `
+        <div class="text-center mb-8">
+          <h1 class="text-4xl font-extrabold text-black mb-2">Simulation Complete</h1>
+          <p class="text-gray-500 text-lg">Your CIQ Assessment Results</p>
+        </div>
+        
+        ${badgeHtml}
+        
+        <div class="bg-white rounded-2xl card-shadow p-8 mb-8">
+          <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-32 h-32 rounded-full ${gameState.ciqScore >= 60 ? 'bg-accent-green/10' : 'bg-primary/10'} mb-4">
+              <span class="text-5xl font-bold ${gameState.ciqScore >= 60 ? 'text-accent-green' : 'text-black'}">${gameState.ciqScore}</span>
+            </div>
+            <h3 class="text-xl font-bold text-black">Conflict Intelligence Score</h3>
+            <p class="text-gray-500">${gameState.ciqScore >= 80 ? 'Expert Level' : gameState.ciqScore >= 60 ? 'Proficient' : gameState.ciqScore >= 40 ? 'Developing' : 'Foundational'}</p>
+          </div>
+          
+          <h4 class="font-bold text-black mb-4">Final Stakeholder Satisfaction</h4>
+          <div class="space-y-4 mb-8">
+            ${winners.map(w => `
+              <div class="flex items-center gap-4">
+                <span class="w-24 text-sm font-medium ${w.won ? 'text-accent-green' : 'text-gray-500'}">${w.name}</span>
+                <div class="flex-1 h-4 bg-gray-100 rounded-full overflow-hidden">
+                  <div class="h-full ${w.won ? 'bg-accent-green' : 'bg-gray-400'} rounded-full" style="width: ${Math.max(0, Math.min(100, w.value))}%"></div>
+                </div>
+                <span class="w-16 text-right font-bold ${w.won ? 'text-accent-green' : 'text-gray-500'}">${Math.max(0, Math.min(100, w.value))}%</span>
+                <span class="w-8">${w.won ? '✓' : '✗'}</span>
+              </div>
+            `).join('')}
+          </div>
+          
+          <div class="bg-gray-50 rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-2xl">${winnerCount === 3 ? '🏆' : winnerCount === 2 ? '🥈' : winnerCount === 1 ? '🥉' : '📊'}</span>
+              <span class="font-bold text-black">Winners Maximized: ${winnerCount} of 3</span>
+            </div>
+            <p class="text-gray-600 text-sm">${winnerCount === 3 ? 'Exceptional! You satisfied all stakeholder groups.' : winnerCount === 2 ? 'Strong performance. Most stakeholders are satisfied.' : winnerCount === 1 ? 'One stakeholder group is satisfied. Consider balance.' : 'All groups need attention. Review your strategy.'}</p>
+          </div>
+        </div>
+        
+        <div class="bg-black rounded-2xl p-8 text-white mb-8">
+          <h3 class="text-xl font-bold mb-4 text-primary">Key Insight: Interorganizational Conflict</h3>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Interorganizational conflict requires a manager to accept they <span class="text-primary font-semibold">cannot satisfy everyone all the time</span>, but must find the <span class="text-primary font-semibold">best strategic balance</span>.
+          </p>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Your simulation demonstrates that in global business, external "wars" with suppliers, buyers, and regulators are inevitable. The goal isn't to win every battle, but to <span class="text-accent-green font-semibold">maximize the number of winners</span> while maintaining your organization's integrity and long-term viability.
+          </p>
+          <div class="grid md:grid-cols-2 gap-4 mt-6">
+            <div class="bg-white/10 rounded-xl p-4">
+              <span class="text-primary font-semibold block mb-2">The Five Considerations</span>
+              <ul class="text-sm text-gray-400 space-y-1">
+                <li>• Trust: Long-term reliability</li>
+                <li>• Quality: Excellence standards</li>
+                <li>• Communication: Transparent dialogue</li>
+                <li>• Cultural Understanding: Respect</li>
+                <li>• Mutual Benefit: Win-win outcomes</li>
+              </ul>
+            </div>
+            <div class="bg-white/10 rounded-xl p-4">
+              <span class="text-primary font-semibold block mb-2">2026 Challenges</span>
+              <ul class="text-sm text-gray-400 space-y-1">
+                <li>• Economic Uncertainty</li>
+                <li>• Tariff Volatility</li>
+                <li>• Supply Chain Disruption</li>
+                <li>• Regulatory Changes</li>
+                <li>• Stakeholder Expectations</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="text-center">
+          <button onclick="restartSimulation()" class="bg-primary text-black font-bold px-8 py-4 rounded-full hover:bg-primary-light transition-colors card-shadow">
+            Restart Simulation
+          </button>
+        </div>
+      `;
+    }
+
+    function restartSimulation() {
+      gameState = {
+        currentScenario: 0,
+        ciqScore: 0,
+        suppliers: 70,
+        buyers: 75,
+        regulators: 65,
+        decisions: [],
+        tariffStrategy: ''
+      };
+      
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('welcome-screen').classList.remove('hidden');
+      updateStakeholderBars();
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9db4842f15bcba0b',t:'MTc3MzMzNjUxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
